@@ -1,0 +1,18 @@
+# Products Info Agent — tool-calling agent on Databricks Apps.
+# Resources are auto-granted to the app's service principal on deploy.
+command:
+  - gunicorn
+  - app:app
+  - --bind
+  - 0.0.0.0:8000
+  - --workers
+  - "1"
+  - --threads
+  - "8"
+  - --timeout
+  - "180"
+health_check:
+  path: /health
+# Note: app resources (system.ai.gpt-oss-120b model service, the two UC functions,
+# and the product_docs_index AI Search index) are configured on the app object
+# (Settings > Resources), NOT in this file — app.yaml supports command, env, health_check only.

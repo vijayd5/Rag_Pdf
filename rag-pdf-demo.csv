@@ -1,0 +1,33 @@
+object_type,layer,name,identifier,notes
+CATALOG,,pdf_product_catalog,pdf_product_catalog,PDF product-catalog RAG + AI agent project (25 product PDFs -> vector search -> chat app)
+SCHEMA,products_info,products_info,pdf_product_catalog.products_info,RAG tables + UC functions + vector index
+NOTEBOOK,extract,NB1_Rag_Pdf_Reader,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/NB1_Rag_Pdf_Reader,PyPDF2 3.0.1 extraction of 25 product PDFs -> product_docs (pip install cell commented out at top - uncomment + rerun in new sessions)
+NOTEBOOK,enrich,NB2_Pdf_doc_Enrich_pdf,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/NB2_Pdf_doc_Enrich_pdf,Joins rag_products + product_docs on product_name -> joined_df (25 rows) -> indexed_df with XML-tagged indexed_doc -> rag_products_combined
+NOTEBOOK,index,NB3_prep_combined_idx,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/NB3_prep_combined_idx,Vector search endpoint + index prep (retrieve + LLM RAG answer flow)
+NOTEBOOK,query,nb04-qry-vs-index,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/nb04-qry-vs-index,databricks-vectorsearch SDK query test (fixed: pip install + restartPython); reranking disabled - no reranker endpoint in workspace
+NOTEBOOK,query,nb05-qry_dim_Udf,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/nb05-qry_dim_Udf,Dim table + UDF function query tests
+NOTEBOOK,sql,NB_AI_Sql,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/NB_AI_Sql,AI SQL exploration
+NOTEBOOK,sql,NB00_Crate_view,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/NB00_Crate_view,View creation over RAG tables
+NOTEBOOK,notes,Notes,/Users/vijaykumar.oracle@gmail.com/Agentic_AI/Rag_PDF_demo/Notes,Project notes notebook
+TABLE,dims,rag_products,pdf_product_catalog.products_info.rag_products,25 rows - product master (product_id/product_name/products_description/product_category/product_sub_category; uploaded via file UI)
+TABLE,dims,product_docs,pdf_product_catalog.products_info.product_docs,PDF-extracted text per product (product_name/product_desc; joins 1:1 to rag_products on exact product_name)
+TABLE,enriched,rag_products_combined,pdf_product_catalog.products_info.rag_products_combined,25 rows - joined + indexed_doc XML-tagged documents (vector index source)
+TABLE,dims,rag_cust_policies,pdf_product_catalog.products_info.rag_cust_policies,Customer policies (policy_type: Cancellation/Exchange/Refund/Warranty/Privacy/Return)
+TABLE,dims,rag_cust_service,pdf_product_catalog.products_info.rag_cust_service,Customer service interactions master
+TABLE,dims,rag_cust_service_details,pdf_product_catalog.products_info.rag_cust_service_details,Service interaction details (issue_category: service request/product details/delivery & tracking/policy query/upcoming offers)
+VECTOR_INDEX,products_info,product_docs_index,pdf_product_catalog.products_info.product_docs_index,Delta Sync over rag_products_combined; PK product_id; embedding databricks-qwen3-embedding-0-6b on indexed_doc; HYBRID; 25/25 rows indexed; ready=true
+VECTOR_ENDPOINT,,vs_pdf_endpoint,endpoint_id 33037336-eccd-4ec5-bb1d-f020927427da,STANDARD vector search endpoint hosting product_docs_index
+UC_FUNCTION,policy,get_return_policy,pdf_product_catalog.products_info.get_return_policy,Case-insensitive partial policy_type match + fallback listing available policies (rewritten 2026-11-19 to fix hallucinated placeholders)
+UC_FUNCTION,service,get_service_history,pdf_product_catalog.products_info.get_service_history,Interaction counts + first/last dates by issue_category (records interactions - not returns; comment says so)
+APP,,products-info-agent,https://products-info-agent-7474645949675283.aws.databricksapps.com,Databricks App (Flask chat + tool-calling loop) - RUNNING since 2026-11-19; source /Workspace/Users/vijaykumar.oracle@gmail.com/products-info-agent/ (app.py/app.yaml/requirements.txt); gunicorn port 8000; SP b45d501f-a516-4b53-9043-4d551a1b5478
+APP_RESOURCE,model,system.ai.gpt-oss-120b,MODEL_SERVICE EXECUTE,LLM for chat (Unity Gateway model service; granted to app SP via app resources)
+APP_RESOURCE,function,get_return_policy + get_service_history,FUNCTION EXECUTE,Tools granted to app SP (NOTE: CREATE OR REPLACE FUNCTION drops EXECUTE grants - re-grant + redeploy after any function change)
+APP_RESOURCE,index,product_docs_index,TABLE SELECT,Vector index retriever tool granted to app SP
+MODEL,llm,databricks-qwen3-embedding-0-6b,system.ai model,Embedding model powering product_docs_index
+VOLUME,products_info,product_pdfs,/Volumes/pdf_product_catalog/products_info/product_pdfs/rag_products_pdf,25 product catalog PDFs (electronics/appliances/furniture/apparel)
+LIBRARY,,PyPDF2,PyPI 3.0.1,PDF text extraction - NB1 (notebook-scoped install; uncomment pip cell)
+LIBRARY,,databricks-vectorsearch,PyPI,VectorSearchClient + query_index - nb04
+LIBRARY,,databricks-openai,PyPI 0.19.0,DatabricksOpenAI + UCFunctionToolkit + VectorSearchRetrieverTool - app.py (all verified importable)
+LIBRARY,,flask + gunicorn,PyPI,App web server (gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 8 --timeout 180 + /health check)
+LIBRARY,,unitycatalog.ai.core,PyPI,get_uc_function_client for UC function tool-calling - app.py
+SECRET,,DATABRICKS_CLIENT_ID / DATABRICKS_CLIENT_SECRET,app environment (m2m),App SP machine-to-machine OAuth creds for WorkspaceClient -> VectorSearchRetrieverTool - VALUE INTENTIONALLY EXCLUDED

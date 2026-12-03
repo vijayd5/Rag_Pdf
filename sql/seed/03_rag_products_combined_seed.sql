@@ -1,0 +1,5 @@
+-- Seed: enriched + indexed docs (shortened; full rows built by NB2 from rag_products x product_docs)
+INSERT INTO pdf_product_catalog.products_info.rag_products_combined
+VALUES
+('P0008IZM1J','AMOLED_GPS_Fitness_Health_Tracker_Smartwatch','PRODUCT SPECIFICATION & QUALITY DATASHEET AMOLED GPS Fitness Health Tracker Smartwatch','Mobiles & Wearables','Smartwatches','<product_category>Mobiles & Wearables</product_category>\n<product_sub_category>Smartwatches</product_sub_category>\n<product_name>AMOLED_GPS_Fitness_Health_Tracker_Smartwatch</product_name>\n<products_documentation>PRODUCT SPECIFICATION & QUALITY DATASHEET ...</products_documentation>'),
+('P0005XRvj7','ANC_Wireless_OverEar_Bluetooth_Headphones','PRODUCT SPECIFICATION & QUALITY DATASHEET ANC Wireless OverEar Bluetooth Headphones','Electronics','Audio & Headphones','<product_category>Electronics</product_category>\n<product_sub_category>Audio & Headphones</product_sub_category>\n<product_name>ANC_Wireless_OverEar_Bluetooth_Headphones</product_name>\n<products_documentation>PRODUCT SPECIFICATION & QUALITY DATASHEET ...</products_documentation>');
